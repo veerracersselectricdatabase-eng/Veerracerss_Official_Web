@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import { AlumniView } from './AlumniView';
+import { createClient } from '@/src/lib/supabase/client';
+import { DEFAULT_ALUMNI_RECORDS, AlumniRecord } from '@/src/data/cms_defaults';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Alumni Network & Industry Mentors | VeerRacerss Electric',
+  title: 'Alumni Network & Industry Mentors',
   description: 'Connect with VeerRacerss alumni leading engineering and innovation across Ather Energy, Tata Motors EV, Mahindra Racing, and Ola Electric.',
   keywords: [
     'VeerRacerss alumni',
@@ -39,7 +43,25 @@ export const metadata: Metadata = {
   }
 };
 
-export default function AlumniPage() {
+export default async function AlumniPage() {
+  let initialAlumni: AlumniRecord[] = DEFAULT_ALUMNI_RECORDS;
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('alumni')
+      .select('*')
+      .order('order_index', { ascending: true });
+    if (!error && Array.isArray(data) && data.length > 0) {
+      initialAlumni = data.map((item: any) => ({
+        ...item,
+        role_name: item.role_name || item.current_role || '',
+        current_role: item.role_name || item.current_role || '',
+      }));
+    }
+  } catch {
+    // Fallback to DEFAULT_ALUMNI_RECORDS
+  }
+
   const alumniSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -69,7 +91,7 @@ export default function AlumniPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(alumniSchema) }}
       />
-      <AlumniView />
+      <AlumniView initialAlumni={initialAlumni} />
     </>
   );
 }

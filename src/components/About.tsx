@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { Cpu, Wrench, Flag } from "lucide-react";
 import { createClient } from "@/src/lib/supabase/client";
 import { DEFAULT_SITE_SETTINGS } from "@/src/data/cms_defaults";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
 export function About() {
   const [aboutData, setAboutData] = useState({
@@ -88,8 +89,10 @@ export function About() {
 
             {/* Photo Viewport with object-bottom so the car & team are 100% visible */}
             <div className="relative aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4] w-full overflow-hidden bg-[#0A0A0A]">
-              <img 
+              <SafeImage 
                 src={aboutData.image_url}
+                fallbackSrc="/team/who-we-are.jpg"
+                category="default"
                 alt="VeerRacerss Electric - The Official Student Formula Racing Club at VSSUT Burla"
                 className="w-full h-full object-cover object-bottom group-hover:scale-105 transition-transform duration-700 ease-out"
               />

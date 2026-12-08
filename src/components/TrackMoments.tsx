@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Film, Image as ImageIcon } from "lucide-react";
 import { createClient } from "@/src/lib/supabase/client";
 import { DEFAULT_MEDIA_ITEMS, MediaItem } from "@/src/data/cms_defaults";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
 export function TrackMoments() {
   const [items, setItems] = useState<MediaItem[]>(DEFAULT_MEDIA_ITEMS);
@@ -47,6 +48,7 @@ export function TrackMoments() {
 
         <Link
           href="/gallery"
+          prefetch={false}
           className="inline-flex items-center gap-2 text-white/70 hover:text-racing-red font-mono text-xs uppercase tracking-wider font-semibold transition-colors group"
         >
           <span>VIEW YEARWISE ARCHIVE</span>
@@ -66,6 +68,7 @@ export function TrackMoments() {
                 <video
                   src={item.media_url}
                   poster={item.thumbnail_url}
+                  preload="none"
                   autoPlay
                   loop
                   muted
@@ -73,10 +76,10 @@ export function TrackMoments() {
                   className="w-full h-full object-cover object-center group-hover/card:scale-105 transition-transform duration-700"
                 />
               ) : (
-                <img
+                <SafeImage
                   src={item.media_url}
                   alt={item.title}
-                  loading="lazy"
+                  category="creative"
                   className="w-full h-full object-cover object-center group-hover/card:scale-105 transition-transform duration-700"
                 />
               )}
@@ -109,6 +112,7 @@ export function TrackMoments() {
       <div className="max-w-[1440px] mx-auto px-4 mt-8 sm:mt-10 flex justify-center">
         <Link
           href="/gallery"
+          prefetch={false}
           className="inline-flex items-center gap-2.5 bg-white/5 border border-white/20 hover:border-racing-red hover:bg-racing-red text-white px-6 sm:px-8 py-3 sm:py-3.5 font-mono font-bold text-xs uppercase tracking-[0.18em] transition-all duration-300 shadow-md group"
         >
           <span>EXPLORE YEARWISE COLLAGE & VIDEOS</span>

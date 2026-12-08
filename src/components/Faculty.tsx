@@ -1,42 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { DEFAULT_FACULTY_ADVISORS, FacultyAdvisor } from "@/src/data/cms_defaults";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
 export function Faculty({ initialAdvisors }: { initialAdvisors?: FacultyAdvisor[] }) {
-  const [advisors, setAdvisors] = useState<FacultyAdvisor[]>(() => {
-    if (initialAdvisors && initialAdvisors.length > 0) return initialAdvisors;
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem("vr_faculty_advisors");
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch {}
-    }
-    return DEFAULT_FACULTY_ADVISORS;
-  });
-
-  useEffect(() => {
-    async function loadFaculty() {
-      try {
-        const res = await fetch("/api/admin/sync", { cache: "no-store" });
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.data?.faculty && Array.isArray(json.data.faculty) && json.data.faculty.length > 0) {
-            setAdvisors(json.data.faculty);
-            try {
-              localStorage.setItem("vr_faculty_advisors", JSON.stringify(json.data.faculty));
-            } catch {}
-          }
-        }
-      } catch (e) {
-        // Fallback to static advisors on network failure
-      }
-    }
-    loadFaculty();
-  }, []);
+  const advisors = initialAdvisors && initialAdvisors.length > 0 ? initialAdvisors : DEFAULT_FACULTY_ADVISORS;
 
   return (
     <section className="py-16 sm:py-24 bg-[#0A0A0A] relative z-10 border-t border-white/5 overflow-hidden" id="faculty">
@@ -74,13 +42,12 @@ export function Faculty({ initialAdvisors }: { initialAdvisors?: FacultyAdvisor[
               className="bg-[#111111] border border-white/5 hover:border-racing-red/40 p-5 sm:p-6 flex flex-col items-center text-center group transition-colors duration-500 rounded-none relative overflow-hidden"
             >
               <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden mb-5 sm:mb-6 border border-white/10 group-hover:border-racing-red/60 transition-colors duration-500 bg-[#0A0A0A] shrink-0">
-                <img 
+                <SafeImage 
                   src={faculty.image} 
                   alt={faculty.name} 
+                  category="avatar"
+                  fallbackSrc="/members/default-avatar.svg"
                   className="w-full h-full object-cover grayscale contrast-110 group-hover:grayscale-0 transition-all duration-500" 
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop";
-                  }}
                 />
               </div>
               

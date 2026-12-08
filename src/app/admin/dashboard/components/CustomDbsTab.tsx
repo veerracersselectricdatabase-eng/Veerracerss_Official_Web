@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { CustomDatabaseRecord } from "@/src/data/cms_defaults";
 import { createClient } from "@/src/lib/supabase/client";
+import { uploadOptimizedToStorage } from "@/src/lib/imageUpload";
 
 export interface StorageFileRecord {
   id: string;
@@ -333,17 +334,9 @@ export function CustomDbsTab({
           finalUrl = await onUploadFile(selectedFile, "storage-vault");
         } else {
           const supabase = createClient();
-          const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          const storagePath = `storage-vault/${Date.now()}-${safeName}`;
-
-          const { error: uploadErr } = await supabase.storage
-            .from("member-images")
-            .upload(storagePath, selectedFile, {
-              upsert: true,
-              contentType: selectedFile.type || "application/octet-stream",
-            });
-
-          if (uploadErr) {
+          try {
+            finalUrl = await uploadOptimizedToStorage(supabase, selectedFile, "member-images", "storage-vault");
+          } catch (uploadErr: any) {
             if (selectedFile.size < 4 * 1024 * 1024) {
               const base64 = await new Promise<string>((resolve, reject) => {
                 const reader = new FileReader();
@@ -355,9 +348,6 @@ export function CustomDbsTab({
             } else {
               throw new Error(uploadErr.message || "Failed to upload file.");
             }
-          } else {
-            const { data: pub } = supabase.storage.from("member-images").getPublicUrl(storagePath);
-            finalUrl = pub.publicUrl;
           }
         }
       }
@@ -1064,7 +1054,7 @@ export function CustomDbsTab({
                             Drop file here or click to browse
                           </p>
                           <p className="text-[10px] font-mono text-white/40 mt-0.5">
-                            PDF, Excel (.xlsx/.csv), Word, CAD (.step/.dwg), ZIP, Images (up to 30 MB)
+                            Images within 1 MB (larger images auto-compressed to WebP); PDF/Excel/CAD/ZIP up to 2 MB
                           </p>
                         </div>
                       )}

@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { MembersView } from './MembersView';
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
-  title: 'The Racing Squad & Council Leadership | VeerRacerss Electric',
+  title: 'The Racing Squad & Council Leadership',
   description: 'Explore the official student council, department heads, and faculty advisors powering VeerRacerss Electric at VSSUT Burla.',
   keywords: [
     'VeerRacerss Team Members',

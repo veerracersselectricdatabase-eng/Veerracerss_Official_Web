@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { X, Save, Sparkles, Upload, Image as ImageIcon, CheckCircle2 } from "lucide-react";
 import { MemberRecord } from "@/src/data/cms_defaults";
 import { createClient } from "@/src/lib/supabase/client";
+import { uploadOptimizedToStorage } from "@/src/lib/imageUpload";
 
 interface MemberDatasheetModalProps {
   member: MemberRecord;
@@ -92,8 +93,8 @@ export function MemberDatasheetModal({ member, onClose, onSave }: MemberDatashee
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 15 * 1024 * 1024) {
-        setUploadError("Image file size exceeds maximum 15 MB limit.");
+      if (file.size > 25 * 1024 * 1024) {
+        setUploadError("Image file size exceeds maximum 25 MB input limit.");
         return;
       }
       setUploadError(null);
@@ -115,23 +116,12 @@ export function MemberDatasheetModal({ member, onClose, onSave }: MemberDatashee
       if (photoSource === "upload" && photoFile) {
         try {
           const supabase = createClient();
-          const cleanExt = (photoFile.name.split(".").pop() || "png").toLowerCase();
-          const cleanName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${cleanExt}`;
-          const storagePath = `domain-members/${cleanName}`;
-
-          const { error: uploadErr } = await supabase.storage
-            .from("member-images")
-            .upload(storagePath, photoFile, {
-              upsert: true,
-              contentType: photoFile.type || "image/png",
-            });
-
-          if (!uploadErr) {
-            const { data: pub } = supabase.storage.from("member-images").getPublicUrl(storagePath);
-            finalImageUrl = pub.publicUrl;
-          } else {
-            console.warn("Storage upload fallback:", uploadErr.message);
-          }
+          finalImageUrl = await uploadOptimizedToStorage(
+            supabase,
+            photoFile,
+            "member-images",
+            "domain-members"
+          );
         } catch (uploadException: any) {
           console.warn("Photo upload warning:", uploadException);
         }
@@ -219,7 +209,7 @@ export function MemberDatasheetModal({ member, onClose, onSave }: MemberDatashee
                   <span>Profile Picture / Headshot</span>
                 </span>
                 <span className="text-[10px] text-white/40 normal-case font-normal">
-                  JPG, PNG or WEBP (Max 15MB)
+                  Within 1 MB (auto-compressed to WebP if &gt; 1 MB)
                 </span>
               </label>
 

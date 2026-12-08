@@ -150,7 +150,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                             {item.label}
                           </a>
                         ) : (
-                          <Link href={item.path} className={`relative z-10 text-[12px] uppercase tracking-[0.1em] font-bold transition-all duration-300 font-sans ${isActive ? 'text-white' : 'text-white/60 hover:text-white'}`}>
+                          <Link
+                            href={item.path}
+                            prefetch={false}
+                            rel={item.path === '/admin/login' ? 'nofollow' : undefined}
+                            className={`relative z-10 text-[12px] uppercase tracking-[0.1em] font-bold transition-all duration-300 font-sans ${isActive ? 'text-white' : 'text-white/60 hover:text-white'}`}
+                          >
                             {item.label}
                           </Link>
                         )}
@@ -182,7 +187,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     {item.label}
                   </a>
                ) : (
-                  <Link key={item.path} href={item.path} onClick={() => setIsMobileMenuOpen(false)} className={`text-lg sm:text-xl font-display uppercase tracking-[0.18em] font-bold transition-all duration-300 ${isActive ? 'text-racing-red' : 'text-white/80 hover:text-white'}`}>
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    prefetch={false}
+                    rel={item.path === '/admin/login' ? 'nofollow' : undefined}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`text-lg sm:text-xl font-display uppercase tracking-[0.18em] font-bold transition-all duration-300 ${isActive ? 'text-racing-red' : 'text-white/80 hover:text-white'}`}
+                  >
                     {item.label}
                   </Link>
                );

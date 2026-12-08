@@ -6,6 +6,7 @@ import React, { useRef, useState, useEffect } from "react";
 import { Partners } from "../../components/Partners";
 import { createClient } from "@/src/lib/supabase/client";
 import { DEFAULT_VEHICLES, VehicleRecord } from "@/src/data/cms_defaults";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
 export function CarsView() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -141,8 +142,10 @@ export function CarsView() {
                 >
                   {/* Left/Right Image Container */}
                   <div className="w-full xl:w-7/12 relative aspect-[16/10] overflow-hidden bg-[#0A0A0A] border border-white/5 group-hover:border-racing-red/40 transition-colors duration-500 rounded-none shadow-2xl">
-                    <img 
+                    <SafeImage 
                       src={car.image} 
+                      category="car"
+                      eager={index === 0}
                       alt={`VeerRacerss ${car.name} Formula Student Race Car`} 
                       className="w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-700 ease-out" 
                     />

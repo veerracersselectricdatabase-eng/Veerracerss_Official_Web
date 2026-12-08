@@ -403,7 +403,7 @@ export const DOMAIN_MEMBERS: DomainMember[] = [
     "department": "Suspension & Steering",
     "subgroup": "Engineering Domain",
     "year": "2nd Year",
-    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/diptansu-sahoo.png"
+    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/diptansu-sahoo.webp"
   },
   {
     "name": "Ankit Chandra",
@@ -451,7 +451,7 @@ export const DOMAIN_MEMBERS: DomainMember[] = [
     "department": "Suspension & Steering",
     "subgroup": "Engineering Domain",
     "year": "2nd Year",
-    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/rajiv-debnath.png"
+    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/rajiv-debnath.webp"
   },
   {
     "name": "Angel Mahananda",
@@ -469,7 +469,7 @@ export const DOMAIN_MEMBERS: DomainMember[] = [
     "department": "Brakes & Tyres",
     "subgroup": "Engineering Domain",
     "year": "2nd Year",
-    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/aryapriya-panigrahi.png"
+    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/aryapriya-panigrahi.webp"
   },
   {
     "name": "Siddharth Swain",
@@ -485,7 +485,7 @@ export const DOMAIN_MEMBERS: DomainMember[] = [
     "department": "Brakes & Tyres",
     "subgroup": "Engineering Domain",
     "year": "2nd Year",
-    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/debashish-mahato.png"
+    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/debashish-mahato.webp"
   },
   {
     "name": "Suchit Sourav Barik",
@@ -493,7 +493,7 @@ export const DOMAIN_MEMBERS: DomainMember[] = [
     "department": "Brakes & Tyres",
     "subgroup": "Engineering Domain",
     "year": "2nd Year",
-    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/suchit-sourav-barik.png"
+    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/suchit-sourav-barik.webp"
   },
   {
     "name": "Abhishek Pradhan",
@@ -583,7 +583,7 @@ export const DOMAIN_MEMBERS: DomainMember[] = [
     "department": "Powertrain & Drivetrain",
     "subgroup": "Engineering Domain",
     "year": "2nd Year",
-    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/aditya-samal.png"
+    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/aditya-samal.webp"
   },
   {
     "name": "Manoranjan Panda",
@@ -607,7 +607,7 @@ export const DOMAIN_MEMBERS: DomainMember[] = [
     "department": "Powertrain & Drivetrain",
     "subgroup": "Engineering Domain",
     "year": "2nd Year",
-    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/arsalan-ali.png"
+    "image": "https://fizxzmnvsbsjrmgthdqq.supabase.co/storage/v1/object/public/member-images/domain-members/arsalan-ali.webp"
   },
   {
     "name": "Badri Prasad Baral",

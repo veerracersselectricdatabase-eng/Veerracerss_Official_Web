@@ -437,7 +437,7 @@ export function SponsorsTab({
                     </label>
                   </div>
                   <p className="text-[10px] text-white/40 mt-1 font-mono">
-                    Transparent PNG or SVG recommended for best presentation on dark backgrounds.
+                    Upload image within 1 MB (larger raster logos are auto-compressed to WebP before upload). SVG or transparent WebP/PNG recommended.
                   </p>
                 </div>
 

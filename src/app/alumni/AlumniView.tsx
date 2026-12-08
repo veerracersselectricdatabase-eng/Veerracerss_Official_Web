@@ -5,10 +5,12 @@ import Link from "next/link";
 import { ArrowLeft, Linkedin, Briefcase, Search, ArrowUpRight, Network } from "lucide-react";
 import { createClient } from "@/src/lib/supabase/client";
 import { DEFAULT_ALUMNI_RECORDS, AlumniRecord } from "@/src/data/cms_defaults";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
-export function AlumniView() {
-  const [alumni, setAlumni] = useState<AlumniRecord[]>([]);
-  const [loaded, setLoaded] = useState(false);
+export function AlumniView({ initialAlumni }: { initialAlumni?: AlumniRecord[] }) {
+  const hasInitial = Array.isArray(initialAlumni);
+  const [alumni, setAlumni] = useState<AlumniRecord[]>(hasInitial ? initialAlumni : DEFAULT_ALUMNI_RECORDS);
+  const [loaded, setLoaded] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBatch, setSelectedBatch] = useState("ALL");
 
@@ -83,6 +85,7 @@ export function AlumniView() {
         <div className="mb-6 sm:mb-8">
           <Link
             href="/"
+            prefetch={false}
             className="inline-flex items-center gap-2 text-white/50 hover:text-racing-red text-xs font-mono uppercase tracking-widest transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -160,9 +163,10 @@ export function AlumniView() {
                 <div>
                   {/* Portrait Photo */}
                   <div className="relative aspect-square w-full overflow-hidden bg-[#141416] border border-white/5 mb-4 group-hover:border-racing-red/30 transition-colors">
-                    <img
+                    <SafeImage
                       src={alumnus.image_url}
                       alt={alumnus.name}
+                      category="avatar"
                       className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>

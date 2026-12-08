@@ -540,6 +540,9 @@ export function AchievementsTab({
                     />
                   </label>
                 </div>
+                <p className="text-[10px] text-white/40 font-mono mt-1">
+                  Upload image within 1 MB (larger images are auto-compressed to WebP before upload).
+                </p>
 
                 {editingItem.image && (
                   <div className="mt-2.5 p-2 bg-[#121318] border border-white/10 flex items-center justify-between gap-3">

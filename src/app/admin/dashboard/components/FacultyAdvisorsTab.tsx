@@ -461,6 +461,9 @@ export function FacultyAdvisorsTab({
                       }}
                       className="w-full text-xs text-white/60 file:mr-2 file:py-1.5 file:px-3 file:border-0 file:bg-white/10 file:text-white file:text-xs file:font-mono file:cursor-pointer"
                     />
+                    <p className="text-[10px] font-mono text-white/40 mt-1">
+                      Upload image within 1 MB (larger images are auto-compressed to WebP before upload).
+                    </p>
                   </div>
                 ) : (
                   <div>

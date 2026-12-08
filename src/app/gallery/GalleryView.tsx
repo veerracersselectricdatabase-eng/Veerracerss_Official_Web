@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Film, Image as ImageIcon, X, Play } from "lucide-react";
 import { createClient } from "@/src/lib/supabase/client";
 import { DEFAULT_MEDIA_ITEMS, MediaItem } from "@/src/data/cms_defaults";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
 export function GalleryView() {
   const [items, setItems] = useState<MediaItem[]>(DEFAULT_MEDIA_ITEMS);
@@ -47,6 +48,7 @@ export function GalleryView() {
         <div className="mb-6 sm:mb-8">
           <Link
             href="/"
+            prefetch={false}
             className="inline-flex items-center gap-2 text-white/50 hover:text-racing-red text-xs font-mono uppercase tracking-widest transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -141,6 +143,7 @@ export function GalleryView() {
                       <video
                         src={item.media_url}
                         poster={item.thumbnail_url}
+                        preload="none"
                         muted
                         playsInline
                         className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -152,10 +155,10 @@ export function GalleryView() {
                       </div>
                     </>
                   ) : (
-                    <img
+                    <SafeImage
                       src={item.media_url}
                       alt={item.title}
-                      loading="lazy"
+                      category="creative"
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                     />
                   )}

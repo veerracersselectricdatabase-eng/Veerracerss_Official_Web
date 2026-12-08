@@ -6,10 +6,12 @@ import Link from "next/link";
 import { Linkedin, Briefcase, ArrowUpRight, MessageSquare, Network, ArrowRight } from "lucide-react";
 import { createClient } from "@/src/lib/supabase/client";
 import { DEFAULT_ALUMNI_RECORDS, AlumniRecord } from "@/src/data/cms_defaults";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
-export function AlumniNetwork() {
-  const [alumniList, setAlumniList] = useState<AlumniRecord[]>([]);
-  const [loaded, setLoaded] = useState(false);
+export function AlumniNetwork({ initialAlumni }: { initialAlumni?: AlumniRecord[] }) {
+  const hasInitial = Array.isArray(initialAlumni) && initialAlumni.length > 0;
+  const [alumniList, setAlumniList] = useState<AlumniRecord[]>(hasInitial ? initialAlumni : []);
+  const [loaded, setLoaded] = useState(hasInitial);
 
   useEffect(() => {
     async function loadAlumni() {
@@ -91,6 +93,7 @@ export function AlumniNetwork() {
 
           <Link
             href="/alumni"
+            prefetch={false}
             className="inline-flex items-center gap-2 bg-racing-red text-white hover:bg-white hover:text-black px-6 py-3.5 font-sans font-bold text-xs uppercase tracking-[0.18em] transition-all shadow-md group shrink-0"
           >
             <span>VIEW ALL ALUMNI</span>
@@ -112,9 +115,10 @@ export function AlumniNetwork() {
               <div>
                 {/* Portrait Card */}
                 <div className="relative aspect-square w-full overflow-hidden bg-[#141416] border border-white/5 mb-4 group-hover:border-racing-red/30 transition-colors">
-                  <img
+                  <SafeImage
                     src={alumnus.image_url}
                     alt={alumnus.name}
+                    category="avatar"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                   

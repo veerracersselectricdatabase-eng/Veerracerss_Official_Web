@@ -5,11 +5,10 @@ import { createClient } from "@/src/lib/supabase/client";
 import { DEFAULT_SITE_SETTINGS } from "@/src/data/cms_defaults";
 import { RecruitmentForm } from "./RecruitmentForm";
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Recruitment 2026 // VeerRacerss Electric | Join VSSUT Formula Student",
+  title: "Recruitment 2026 | Join VSSUT Formula Student",
   description: "Official Formula Student induction application portal for VeerRacerss Electric, VSSUT Burla. Join the team building Odisha's premier electric racing car.",
   keywords: [
     'VeerRacerss recruitment',

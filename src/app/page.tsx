@@ -10,12 +10,14 @@ import { TeamLeaders } from '../components/TeamLeaders';
 import { Partners } from '../components/Partners';
 import { FAQ } from '../components/FAQ';
 import { createClient } from '@/src/lib/supabase/client';
+import type { AlumniRecord } from '@/src/data/cms_defaults';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'VeerRacerss Electric | The Official Student Formula Racing Club | VSSUT Burla',
+  title: {
+    absolute: 'VeerRacerss Electric | The Official Student Formula Racing Club | VSSUT Burla',
+  },
   description: 'Official website of VeerRacerss Electric, VSSUT Burla. Odisha\'s premier Formula Student EV racing team designing, manufacturing, and racing high-performance electric formula racecars in Formula Bharat & Formula Imperial.',
   robots: {
     index: true,
@@ -55,15 +57,22 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   let initialSettings = null;
+  let initialAlumni: AlumniRecord[] = [];
   try {
     const supabase = createClient();
-    const { data } = await supabase
-      .from('site_settings')
-      .select('*')
-      .limit(1)
-      .maybeSingle();
-    if (data) {
-      initialSettings = data;
+    const [{ data: settingsData }, { data: alumniData }] = await Promise.all([
+      supabase.from('site_settings').select('*').limit(1).maybeSingle(),
+      supabase.from('alumni').select('*').order('order_index', { ascending: true }).limit(4),
+    ]);
+    if (settingsData) {
+      initialSettings = settingsData;
+    }
+    if (Array.isArray(alumniData)) {
+      initialAlumni = alumniData.map((item: any) => ({
+        ...item,
+        role_name: item.role_name || item.current_role || '',
+        current_role: item.role_name || item.current_role || '',
+      }));
     }
   } catch {
     // Fallback active
@@ -87,7 +96,7 @@ export default async function Home() {
       <About />
 
       {/* 6. Alumni Network & Industry Mentorship */}
-      <AlumniNetwork />
+      <AlumniNetwork initialAlumni={initialAlumni} />
 
       {/* 7. Academic Patronage / Faculty Advisors */}
       <Faculty />

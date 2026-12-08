@@ -25,6 +25,7 @@ import {
   AwardItem,
 } from "@/src/data/cms_defaults";
 import { createClient } from "@/src/lib/supabase/client";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
 export type { AwardItem, CompetitionAchievement };
 
@@ -296,8 +297,9 @@ export function AchievementsView() {
                         className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] w-full overflow-hidden bg-black/80 border border-white/10 group-hover:border-racing-red/50 transition-all duration-500 shadow-xl cursor-pointer group/photo"
                         title="Click to view full photo"
                       >
-                        <img
+                        <SafeImage
                           src={item.image}
+                          category="creative"
                           alt={`${item.competition} Ceremony & Podium`}
                           className="w-full h-full object-cover object-center group-hover/photo:scale-105 transition-transform duration-700 ease-out"
                         />

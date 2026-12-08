@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FINAL_YEAR_LEADERS } from "@/src/data/team_database";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
 export function TeamLeaders() {
   // Show only the first row of 4 core executive leaders on the homepage
@@ -34,6 +35,7 @@ export function TeamLeaders() {
 
           <Link 
             href="/members" 
+            prefetch={false}
             className="inline-flex items-center gap-2.5 sm:gap-3 text-racing-red hover:text-white font-sans font-bold text-[11px] sm:text-xs tracking-[0.15em] sm:tracking-[0.2em] uppercase transition-colors group"
           >
             <span>VIEW FULL TEAM & COUNCIL</span>
@@ -53,9 +55,10 @@ export function TeamLeaders() {
               className="group bg-[#0A0A0A] border border-white/5 hover:border-racing-red/50 p-5 sm:p-6 flex flex-col rounded-none transition-all duration-500 relative overflow-hidden"
             >
               <div className="aspect-[4/5] overflow-hidden relative mb-5 sm:mb-6 border border-white/5 bg-[#111111]">
-                <img 
+                <SafeImage 
                   src={leader.image} 
                   alt={leader.name} 
+                  category="avatar"
                   className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ease-out" 
                 />
               </div>
@@ -80,6 +83,7 @@ export function TeamLeaders() {
         <div className="text-center">
           <Link 
             href="/members" 
+            prefetch={false}
             className="w-full sm:w-auto bg-transparent border border-white/30 text-white px-8 sm:px-12 py-3.5 sm:py-4 font-sans font-bold text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] hover:bg-white hover:text-black hover:border-white transition-all duration-300 rounded-none shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] inline-flex items-center justify-center gap-3 group"
           >
             <span>VIEW FULL TEAM & COUNCIL</span>

@@ -3,13 +3,22 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 export function SplashScreen() {
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Hide the splash screen after 3.5 seconds
+    if (typeof window === "undefined") return;
+    const isBot = Boolean(navigator.webdriver);
+    const isHome = window.location.pathname === "/";
+    const alreadyShown = sessionStorage.getItem("vr_splash_shown") === "1";
+
+    if (isBot || !isHome || alreadyShown) return;
+
+    sessionStorage.setItem("vr_splash_shown", "1");
+    setIsVisible(true);
+
     const timer = setTimeout(() => {
       setIsVisible(false);
-    }, 3500);
+    }, 1200);
     return () => clearTimeout(timer);
   }, []);
 

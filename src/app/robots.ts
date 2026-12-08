@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/admin/dashboard', '/admin/login', '/api/'],
+        disallow: ['/admin/dashboard', '/api/'],
       },
       {
         // Generative Engine Optimization (GEO) & Answer Engine Optimization (AEO) Bots
@@ -37,7 +37,7 @@ export default function robots(): MetadataRoute.Robots {
           '/llms.txt',
           '/llms-full.txt'
         ],
-        disallow: ['/admin/', '/api/'],
+        disallow: ['/admin/dashboard', '/api/'],
       }
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

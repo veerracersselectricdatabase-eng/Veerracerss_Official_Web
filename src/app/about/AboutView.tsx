@@ -6,14 +6,14 @@ import React, { useEffect, useState } from "react";
 import { Partners } from "../../components/Partners";
 import { createClient } from "@/src/lib/supabase/client";
 
-export function AboutView() {
+export function AboutView({ initialMoments }: { initialMoments?: any[] }) {
   const { scrollYProgress } = useScroll();
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
   const y = useTransform(scrollYProgress, [0, 0.2], [0, 100]);
   
   const [selectedImage, setSelectedImage] = useState<any>(null);
-  const [moments, setMoments] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [moments, setMoments] = useState<any[]>(initialMoments ?? []);
+  const [loading, setLoading] = useState(initialMoments === undefined);
 
   useEffect(() => {
     const fetchMoments = async () => {

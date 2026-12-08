@@ -5,6 +5,8 @@ import { Users, Shield, Trophy, Award, Sparkles } from "lucide-react";
 import { useState, useEffect, useMemo } from "react";
 import { Partners } from "../../components/Partners";
 import { createClient } from "@/src/lib/supabase/client";
+import { SafeImage } from "@/src/components/ui/SafeImage";
+import { ProgressiveGrid } from "@/src/components/ui/ProgressiveGrid";
 import { 
   CORE_LEADERSHIP, 
   DOMAIN_MEMBERS 
@@ -341,7 +343,8 @@ export function MembersView() {
     return list;
   }, []);
 
-  const [members, setMembers] = useState<UnifiedMember[]>(initialMembers);
+  const [members, setMembers] = useState<UnifiedMember[]>([]);
+  const [isLoadingRoster, setIsLoadingRoster] = useState<boolean>(true);
   const [facultyAdvisors, setFacultyAdvisors] = useState<FacultyAdvisor[]>(DEFAULT_FACULTY_ADVISORS);
   const [teamSettings, setTeamSettings] = useState<TeamPageSettings>(DEFAULT_TEAM_PAGE_SETTINGS);
 
@@ -365,40 +368,8 @@ export function MembersView() {
       } catch {}
     }
 
-    // 2. Fetch live snapshot from /api/admin/sync
+    // 2. Direct read to Supabase members (avoids rendering fallback images first & double-downloading)
     async function loadLiveData() {
-      try {
-        const res = await fetch("/api/admin/sync", { cache: "no-store" });
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.data?.faculty && Array.isArray(json.data.faculty) && json.data.faculty.length > 0) {
-            setFacultyAdvisors(json.data.faculty);
-            try { localStorage.setItem("vr_faculty_advisors", JSON.stringify(json.data.faculty)); } catch {}
-          }
-          if (json?.data?.team_settings) {
-            setTeamSettings(json.data.team_settings);
-            try { localStorage.setItem("vr_team_settings", JSON.stringify(json.data.team_settings)); } catch {}
-          }
-          if (json?.data?.members && Array.isArray(json.data.members) && json.data.members.length > 0) {
-            const formatted: UnifiedMember[] = json.data.members.map((m: any) => ({
-              name: m.name,
-              role: m.role || "Domain Engineer",
-              department: getMemberDepartment({ name: m.name, department: m.department, subgroup: m.subgroup, role: m.role }),
-              year: m.year_of_study || m.year || "2nd Year",
-              image: m.image_url,
-              description: m.description,
-              is_council: m.is_council,
-              order_index: m.order_index ?? 0,
-            }));
-            setMembers(formatted);
-            return;
-          }
-        }
-      } catch (err) {
-        console.warn("Sync fetch error, falling back to direct table read:", err);
-      }
-
-      // 3. Fallback direct read to Supabase members
       try {
         const supabase = createClient();
         const { data, error } = await supabase
@@ -418,14 +389,19 @@ export function MembersView() {
             order_index: m.order_index ?? 0,
           }));
           setMembers(formatted);
+        } else {
+          setMembers(initialMembers);
         }
       } catch (err) {
         console.warn("Direct Supabase fetch fallback:", err);
+        setMembers(initialMembers);
+      } finally {
+        setIsLoadingRoster(false);
       }
     }
 
     loadLiveData();
-  }, []);
+  }, [initialMembers]);
 
   // 1. Final Years (4th Year)
   const finalYearMembers = useMemo(() => {
@@ -586,13 +562,12 @@ export function MembersView() {
                   className="bg-[#0A0A0A] border border-white/5 hover:border-racing-red/50 p-5 sm:p-6 flex flex-col group transition-all duration-500 rounded-none relative overflow-hidden"
                 >
                   <div className="relative aspect-square overflow-hidden bg-[#111111] mb-4 sm:mb-5 border border-white/5 group-hover:border-racing-red/30 transition-colors">
-                    <img 
+                    <SafeImage 
                       src={advisor.image} 
                       alt={advisor.name} 
+                      category="avatar"
+                      fallbackSrc="/members/default-avatar.svg"
                       className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ease-out"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/members/default-avatar.svg";
-                      }}
                     />
                   </div>
 
@@ -657,6 +632,17 @@ export function MembersView() {
             </div>
 
             {/* Final Years Profiles Grouped Domain-wise */}
+            {isLoadingRoster ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="bg-[#0A0A0A] border border-white/5 p-5 sm:p-6 animate-pulse">
+                    <div className="aspect-square bg-[#141418] mb-4" />
+                    <div className="h-4 bg-white/10 w-2/3 mb-2" />
+                    <div className="h-3 bg-white/5 w-1/2" />
+                  </div>
+                ))}
+              </div>
+            ) : (
             <div className="space-y-14">
               {activeFinalYearDomains.map((domain, domainIdx) => {
                 const rawMembers = finalYearMembers.filter(
@@ -689,9 +675,14 @@ export function MembersView() {
                       </div>
                     </div>
 
-                    {/* Domain Profiles Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                      {domainGroupMembers.map((member, idx) => (
+                    {/* Domain Profiles Grid (Gradual Batch Loading) */}
+                    <ProgressiveGrid
+                      items={domainGroupMembers}
+                      initialCount={8}
+                      batchSize={8}
+                      resetKey={`4th-${finalYearFilter}-${domain.id}`}
+                      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                      renderItem={(member, idx) => (
                         <motion.div
                           key={`4th-${member.name}-${idx}`}
                           initial={{ opacity: 0, y: 20 }}
@@ -701,14 +692,12 @@ export function MembersView() {
                           className="bg-[#0A0A0A] border border-white/5 hover:border-racing-red/50 p-5 sm:p-6 flex flex-col group transition-all duration-500 rounded-none relative overflow-hidden"
                         >
                           <div className="relative aspect-square overflow-hidden bg-[#111111] mb-4 sm:mb-5 border border-white/5 group-hover:border-racing-red/30 transition-colors">
-                            <img 
+                            <SafeImage 
                               src={member.image} 
                               alt={member.name} 
-                              loading="lazy"
+                              category="avatar"
+                              fallbackSrc="/members/default-avatar.svg"
                               className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ease-out"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = "/members/default-avatar.svg";
-                              }}
                             />
                             <div className="absolute top-2 left-2 bg-black/80 backdrop-blur-sm px-2 py-0.5 border border-white/10 text-[9px] font-mono uppercase text-white/70 tracking-wider">
                               Final Year
@@ -736,12 +725,13 @@ export function MembersView() {
                             </p>
                           )}
                         </motion.div>
-                      ))}
-                    </div>
+                      )}
+                    />
                   </div>
                 );
               })}
             </div>
+            )}
           </section>
         )}
 
@@ -820,9 +810,14 @@ export function MembersView() {
                       </div>
                     </div>
 
-                    {/* Domain Profiles Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                      {domainGroupMembers.map((member, idx) => (
+                    {/* Domain Profiles Grid (Gradual Batch Loading) */}
+                    <ProgressiveGrid
+                      items={domainGroupMembers}
+                      initialCount={8}
+                      batchSize={8}
+                      resetKey={`3rd-${preFinalFilter}-${domain.id}`}
+                      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                      renderItem={(member, idx) => (
                         <motion.div
                           key={`3rd-${member.name}-${idx}`}
                           initial={{ opacity: 0, y: 20 }}
@@ -832,14 +827,12 @@ export function MembersView() {
                           className="bg-[#0A0A0A] border border-white/5 hover:border-racing-red/50 p-5 sm:p-6 flex flex-col group transition-all duration-500 rounded-none relative overflow-hidden"
                         >
                           <div className="relative aspect-square overflow-hidden bg-[#111111] mb-4 sm:mb-5 border border-white/5 group-hover:border-racing-red/30 transition-colors">
-                            <img 
+                            <SafeImage 
                               src={member.image} 
                               alt={member.name} 
-                              loading="lazy"
+                              category="avatar"
+                              fallbackSrc="/members/default-avatar.svg"
                               className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ease-out"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = "/members/default-avatar.svg";
-                              }}
                             />
                             <div className="absolute top-2 left-2 bg-black/80 backdrop-blur-sm px-2 py-0.5 border border-white/10 text-[9px] font-mono uppercase text-white/70 tracking-wider">
                               3rd Year
@@ -868,8 +861,8 @@ export function MembersView() {
                             </div>
                           )}
                         </motion.div>
-                      ))}
-                    </div>
+                      )}
+                    />
                   </div>
                 );
               })}
@@ -951,9 +944,14 @@ export function MembersView() {
                       </div>
                     </div>
 
-                    {/* Domain Profiles Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                      {domainGroupMembers.map((member, idx) => (
+                    {/* Domain Profiles Grid (Gradual Batch Loading) */}
+                    <ProgressiveGrid
+                      items={domainGroupMembers}
+                      initialCount={8}
+                      batchSize={8}
+                      resetKey={`2nd-${secondYearFilter}-${domain.id}`}
+                      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                      renderItem={(member, idx) => (
                         <motion.div
                           key={`2nd-${member.name}-${idx}`}
                           initial={{ opacity: 0, y: 20 }}
@@ -963,14 +961,12 @@ export function MembersView() {
                           className="bg-[#0A0A0A] border border-white/5 hover:border-racing-red/50 p-5 sm:p-6 flex flex-col group transition-all duration-500 rounded-none relative overflow-hidden"
                         >
                           <div className="relative aspect-square overflow-hidden bg-[#111111] mb-4 sm:mb-5 border border-white/5 group-hover:border-racing-red/30 transition-colors">
-                            <img 
+                            <SafeImage 
                               src={member.image} 
                               alt={member.name} 
-                              loading="lazy"
+                              category="avatar"
+                              fallbackSrc="/members/default-avatar.svg"
                               className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ease-out"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = "/members/default-avatar.svg";
-                              }}
                             />
                             <div className="absolute top-2 left-2 bg-black/80 backdrop-blur-sm px-2 py-0.5 border border-white/10 text-[9px] font-mono uppercase text-white/70 tracking-wider">
                               2nd Year
@@ -992,8 +988,8 @@ export function MembersView() {
                             )}
                           </div>
                         </motion.div>
-                      ))}
-                    </div>
+                      )}
+                    />
                   </div>
                 );
               })}

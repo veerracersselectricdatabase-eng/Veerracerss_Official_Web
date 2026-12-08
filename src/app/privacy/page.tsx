@@ -2,8 +2,10 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Shield, Lock, Eye, Database, Server, RefreshCw, Mail } from "lucide-react";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
-  title: "Privacy Policy // VeerRacerss Electric",
+  title: "Privacy Policy",
   description: "Official Privacy Policy for VeerRacerss Electric, Formula Student collegiate team of VSSUT Burla.",
   robots: {
     index: true,

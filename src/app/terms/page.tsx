@@ -2,8 +2,10 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Scale, Award, Cpu, AlertTriangle, ExternalLink, Mail, CheckCircle2 } from "lucide-react";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
-  title: "Terms of Service // VeerRacerss Electric",
+  title: "Terms of Service",
   description: "Terms and conditions of use for VeerRacerss Electric web portal and Formula Student candidate applications.",
   robots: {
     index: true,

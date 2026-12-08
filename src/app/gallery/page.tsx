@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { GalleryView } from './GalleryView';
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
-  title: 'Track Moments & Workshop Gallery | VeerRacerss Electric',
+  title: 'Track Moments & Workshop Gallery',
   description: 'Yearwise visual archive and video reels of VeerRacerss Electric on track at Formula Imperial and Formula Bharat, along with in-house workshop fabrication.',
   keywords: [
     'VeerRacerss gallery',

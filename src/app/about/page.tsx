@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { AboutView } from './AboutView';
+import { createClient } from '@/src/lib/supabase/client';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Inside Team VeerRacerss | Mission, Philosophy & VSSUT Burla Heritage',
@@ -40,7 +43,22 @@ export const metadata: Metadata = {
   }
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  let initialMoments: any[] = [];
+  try {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from('pinnacle_moments')
+      .select('*')
+      .order('year', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (Array.isArray(data)) {
+      initialMoments = data;
+    }
+  } catch {
+    // Fallback to empty
+  }
+
   const aboutSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -70,7 +88,7 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
       />
-      <AboutView />
+      <AboutView initialMoments={initialMoments} />
     </>
   );
 }

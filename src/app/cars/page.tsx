@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { CarsView } from './CarsView';
 import { CARS_DATA } from '@/src/data/cars';
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: 'Formula Student Race Cars & Fleet | AETHER, ZEUS, VENTUS',
   description: 'Explore the electric and combustion formula race cars designed, engineered, and fabricated by VeerRacerss at VSSUT Burla. Specifications of AETHER (10 kW PMSM, 72V Li-ion, 115 km/h) and our racing heritage.',

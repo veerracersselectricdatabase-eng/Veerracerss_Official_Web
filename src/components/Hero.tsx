@@ -30,7 +30,6 @@ export interface HeroProps {
 export function Hero({ title, subtitle, modelUrl, initialSettings }: HeroProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  const [cadModelUrl, setCadModelUrl] = useState<string>("/car-raw.glb");
   const [isRecruitmentOpen, setIsRecruitmentOpen] = useState<boolean>(true);
   const [syncedInitial, setSyncedInitial] = useState<boolean>(false);
 
@@ -113,64 +112,16 @@ export function Hero({ title, subtitle, modelUrl, initialSettings }: HeroProps =
           recruitment_open: recOpen,
           recruitment_form_enabled: recOpen,
         });
-
-        // Also check featured_machine for dynamic cad_model_url
-        const { data: macData } = await supabase
-          .from("featured_machine")
-          .select("*")
-          .limit(1)
-          .maybeSingle();
-        if (macData?.cad_model_url && macData.cad_model_url.trim()) {
-          setCadModelUrl(macData.cad_model_url.trim());
-        } else if (cloudExt.cad_model_url && cloudExt.cad_model_url.trim()) {
-          setCadModelUrl(cloudExt.cad_model_url.trim());
-        } else if (typeof window !== "undefined") {
-          try {
-            const mRaw = localStorage.getItem("vr_machine_extended");
-            if (mRaw) {
-              const parsed = JSON.parse(mRaw);
-              if (parsed.cad_model_url && parsed.cad_model_url.trim()) {
-                setCadModelUrl(parsed.cad_model_url.trim());
-              }
-            }
-          } catch {}
-        }
       } catch {
         // Safe fallback already active
       }
     }
     loadSettings();
-
-    const handleSpotlightChange = (e: any) => {
-      if (e.detail?.cad_model_url) {
-        setCadModelUrl(e.detail.cad_model_url);
-      }
-    };
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "vr_machine_extended" && e.newValue) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          if (parsed.cad_model_url) setCadModelUrl(parsed.cad_model_url);
-        } catch {}
-      }
-    };
-
-    if (typeof window !== "undefined") {
-      window.addEventListener("vr_spotlight_changed", handleSpotlightChange);
-      window.addEventListener("storage", handleStorageChange);
-    }
-
-    return () => {
-      if (typeof window !== "undefined") {
-        window.removeEventListener("vr_spotlight_changed", handleSpotlightChange);
-        window.removeEventListener("storage", handleStorageChange);
-      }
-    };
   }, []);
 
   const activeTitle = title || settings.hero_title || DEFAULT_SITE_SETTINGS.hero_title || "VEERRACERSS ELECTRIC";
   const activeSubtitle = subtitle || settings.hero_subtitle || DEFAULT_SITE_SETTINGS.hero_subtitle || "Odisha’s Premier Formula Student EV Racing Team | VSSUT Burla • Est. 2018.\nEngineered from raw CAD into high-voltage, track-dominating electric formula racecars.";
-  const activeModelUrl = modelUrl || cadModelUrl || "/car-raw.glb";
+  const activeModelUrl = modelUrl || "/car-raw.glb";
 
   const renderTitleSegment = (segment: string) => {
     const upper = segment.toUpperCase();

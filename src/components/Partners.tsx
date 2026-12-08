@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createClient } from "@/src/lib/supabase/client";
 import { DEFAULT_SPONSORS, SponsorRecord } from "@/src/data/cms_defaults";
+import { SafeImage } from "@/src/components/ui/SafeImage";
 
 export function Partners() {
   const [sponsorsList, setSponsorsList] = useState<SponsorRecord[]>(DEFAULT_SPONSORS);
@@ -123,9 +124,10 @@ export function Partners() {
                     TITLE PARTNER
                   </div>
                   <div className="h-20 sm:h-24 w-full flex items-center justify-center mb-4 px-4">
-                    <img
+                    <SafeImage
                       src={sponsor.logo}
                       alt={`${sponsor.name} logo`}
+                      category="logo"
                       className="max-h-full max-w-[80%] object-contain filter brightness-100 group-hover:scale-105 transition-all duration-300"
                     />
                   </div>
@@ -164,9 +166,10 @@ export function Partners() {
                   className="group flex flex-col items-center justify-center p-6 rounded-sm bg-[#111111]/80 backdrop-blur-sm border border-white/10 hover:border-racing-red/50 transition-all duration-300 hover:shadow-[0_0_25px_rgba(210,39,48,0.2)] hover:-translate-y-1"
                 >
                   <div className="h-16 sm:h-20 w-full flex items-center justify-center mb-3 px-4">
-                    <img
+                    <SafeImage
                       src={sponsor.logo}
                       alt={`${sponsor.name} logo`}
+                      category="logo"
                       className="max-h-full max-w-[85%] object-contain filter brightness-95 contrast-105 group-hover:brightness-110 group-hover:scale-105 transition-all duration-300"
                     />
                   </div>

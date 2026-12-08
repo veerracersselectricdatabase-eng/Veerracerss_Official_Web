@@ -53,8 +53,6 @@ export function VehiclesTab({
   const [competition, setCompetition] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
-  const [cadImage, setCadImage] = useState("");
-  const [cadModelUrl, setCadModelUrl] = useState("/car-raw.glb");
   const [speed, setSpeed] = useState("120 km/h");
   const [accel, setAccel] = useState("3.0s 0-100");
   const [weight, setWeight] = useState("185 kg");
@@ -75,33 +73,22 @@ export function VehiclesTab({
 
   // Live Asset Integrity Validation
   const [imageValidation, setImageValidation] = useState<{ checked: boolean; exists: boolean; reason?: string; suggestedFix?: string } | null>(null);
-  const [cadValidation, setCadValidation] = useState<{ checked: boolean; exists: boolean; reason?: string; suggestedFix?: string } | null>(null);
 
-  const checkAsset = async (path: string, type: "image" | "cadImage") => {
+  const checkAsset = async (path: string) => {
     if (!path || !path.trim().startsWith("/")) {
-      if (type === "image") setImageValidation(null);
-      else setCadValidation(null);
+      setImageValidation(null);
       return;
     }
     try {
       const res = await fetch(`/api/admin/assets?checkPath=${encodeURIComponent(path.trim())}`);
       const data = await res.json();
       if (data.success && data.result) {
-        if (type === "image") {
-          setImageValidation({
-            checked: true,
-            exists: data.result.exists,
-            reason: data.result.reason,
-            suggestedFix: data.result.suggestedFix,
-          });
-        } else {
-          setCadValidation({
-            checked: true,
-            exists: data.result.exists,
-            reason: data.result.reason,
-            suggestedFix: data.result.suggestedFix,
-          });
-        }
+        setImageValidation({
+          checked: true,
+          exists: data.result.exists,
+          reason: data.result.reason,
+          suggestedFix: data.result.suggestedFix,
+        });
       }
     } catch {}
   };
@@ -134,10 +121,7 @@ export function VehiclesTab({
     setCompetition("Formula Bharat 2026 / FSEV");
     setDescription("");
     setImage("/cars/aether.jpg");
-    setCadImage("/cars/aether-spotlight.jpg");
     setImageValidation(null);
-    setCadValidation(null);
-    setCadModelUrl("/car-raw.glb");
     setSpeed("120 km/h");
     setAccel("3.0s 0-100");
     setWeight("185 kg");
@@ -165,10 +149,7 @@ export function VehiclesTab({
     setCompetition(vehicle.competition || "");
     setDescription(vehicle.description || "");
     setImage(vehicle.image || "");
-    setCadImage(vehicle.cad_image || "");
-    if (vehicle.image) checkAsset(vehicle.image, "image");
-    if (vehicle.cad_image) checkAsset(vehicle.cad_image, "cadImage");
-    setCadModelUrl(vehicle.cad_model_url || "/car-raw.glb");
+    if (vehicle.image) checkAsset(vehicle.image);
     setSpeed(vehicle.stats?.speed || "120 km/h");
     setAccel(vehicle.stats?.accel || "3.0s 0-100");
     setWeight(vehicle.stats?.weight || "185 kg");
@@ -187,14 +168,13 @@ export function VehiclesTab({
     setModalOpen(true);
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: "image" | "cadImage") => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       setUploadingImg(true);
       const url = await onUploadImage(file);
-      if (target === "image") setImage(url);
-      else setCadImage(url);
+      setImage(url);
       showToast("Car image uploaded successfully!");
     } catch (err: any) {
       showError(err.message || "Failed to upload image.");
@@ -246,8 +226,8 @@ export function VehiclesTab({
         competition: competition.trim(),
         description: description.trim(),
         image: image.trim(),
-        cad_image: cadImage.trim() || image.trim(),
-        cad_model_url: cadModelUrl.trim() || "/car-raw.glb",
+        cad_image: editingVehicle?.cad_image || image.trim(),
+        cad_model_url: editingVehicle?.cad_model_url || "/car-raw.glb",
         stats: {
           speed: speed.trim(),
           accel: accel.trim(),
@@ -641,137 +621,68 @@ export function VehiclesTab({
                 </div>
               </div>
 
-              {/* Photos & CAD Assets */}
+              {/* Vehicle Track Photo */}
               <div className="space-y-4 pt-4 border-t border-white/10">
                 <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-racing-red">
-                  2. Visuals & 3D Schematics
+                  2. Vehicle Photo
                 </h4>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-white/60 mb-1">
-                      Vehicle Track / Render Photo URL *
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={image}
-                        onChange={(e) => {
-                          setImage(e.target.value);
-                          checkAsset(e.target.value, "image");
-                        }}
-                        onBlur={(e) => checkAsset(e.target.value, "image")}
-                        placeholder="/cars/aether.jpg or https://..."
-                        required
-                        className="flex-1 bg-[#111111] border border-white/10 px-3 py-2 text-xs text-white font-mono focus:border-racing-red focus:outline-none"
-                      />
-                      <label className="bg-white/10 hover:bg-white/20 text-white px-3 py-2 text-xs font-mono font-bold uppercase cursor-pointer flex items-center gap-1">
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Upload</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleFileUpload(e, "image")}
-                          disabled={uploadingImg}
-                        />
-                      </label>
-                    </div>
-                    {imageValidation && imageValidation.checked && (
-                      imageValidation.exists ? (
-                        <div className="flex items-center gap-1 text-[10px] font-mono text-emerald-400 mt-1">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>File verified on disk</span>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[10px] font-mono text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-1 mt-1 gap-1">
-                          <span>⚠️ {imageValidation.reason}</span>
-                          {imageValidation.suggestedFix && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setImage(imageValidation.suggestedFix!);
-                                checkAsset(imageValidation.suggestedFix!, "image");
-                              }}
-                              className="underline hover:text-white text-cyan-300 font-bold"
-                            >
-                              Fix: {imageValidation.suggestedFix}
-                            </button>
-                          )}
-                        </div>
-                      )
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-wider text-white/60 mb-1">
-                      CAD / Blueprint Schematic URL
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={cadImage}
-                        onChange={(e) => {
-                          setCadImage(e.target.value);
-                          checkAsset(e.target.value, "cadImage");
-                        }}
-                        onBlur={(e) => checkAsset(e.target.value, "cadImage")}
-                        placeholder="/cars/aether-spotlight.jpg or https://..."
-                        className="flex-1 bg-[#111111] border border-white/10 px-3 py-2 text-xs text-white font-mono focus:border-racing-red focus:outline-none"
-                      />
-                      <label className="bg-white/10 hover:bg-white/20 text-white px-3 py-2 text-xs font-mono font-bold uppercase cursor-pointer flex items-center gap-1">
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Upload</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleFileUpload(e, "cadImage")}
-                          disabled={uploadingImg}
-                        />
-                      </label>
-                    </div>
-                    {cadValidation && cadValidation.checked && (
-                      cadValidation.exists ? (
-                        <div className="flex items-center gap-1 text-[10px] font-mono text-emerald-400 mt-1">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>File verified on disk</span>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[10px] font-mono text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-1 mt-1 gap-1">
-                          <span>⚠️ {cadValidation.reason}</span>
-                          {cadValidation.suggestedFix && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setCadImage(cadValidation.suggestedFix!);
-                                checkAsset(cadValidation.suggestedFix!, "cadImage");
-                              }}
-                              className="underline hover:text-white text-cyan-300 font-bold"
-                            >
-                              Fix: {cadValidation.suggestedFix}
-                            </button>
-                          )}
-                        </div>
-                      )
-                    )}
-                  </div>
-                </div>
 
                 <div>
                   <label className="block text-[11px] font-mono uppercase tracking-wider text-white/60 mb-1">
-                    3D GLB Model File URL (Optional)
+                    Vehicle Track / Render Photo URL *
                   </label>
-                  <input
-                    type="text"
-                    value={cadModelUrl}
-                    onChange={(e) => setCadModelUrl(e.target.value)}
-                    placeholder="/car-raw.glb"
-                    className="w-full bg-[#111111] border border-white/10 px-3 py-2 text-xs text-white font-mono focus:border-racing-red focus:outline-none"
-                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={image}
+                      onChange={(e) => {
+                        setImage(e.target.value);
+                        checkAsset(e.target.value);
+                      }}
+                      onBlur={(e) => checkAsset(e.target.value)}
+                      placeholder="/cars/aether.jpg or https://..."
+                      required
+                      className="flex-1 bg-[#111111] border border-white/10 px-3 py-2 text-xs text-white font-mono focus:border-racing-red focus:outline-none"
+                    />
+                    <label className="bg-white/10 hover:bg-white/20 text-white px-3 py-2 text-xs font-mono font-bold uppercase cursor-pointer flex items-center gap-1">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Upload</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleFileUpload}
+                        disabled={uploadingImg}
+                      />
+                    </label>
+                  </div>
                   <p className="text-[10px] text-white/40 mt-1 font-mono">
-                    Used by the interactive 3D model canvas in Car Spotlight. Default is /car-raw.glb.
+                    Upload image within 1 MB (larger images are auto-compressed to WebP before upload).
                   </p>
+                  {imageValidation && imageValidation.checked && (
+                    imageValidation.exists ? (
+                      <div className="flex items-center gap-1 text-[10px] font-mono text-emerald-400 mt-1">
+                        <CheckCircle2 className="w-3 h-3" />
+                        <span>File verified on disk</span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[10px] font-mono text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-1 mt-1 gap-1">
+                        <span>⚠️ {imageValidation.reason}</span>
+                        {imageValidation.suggestedFix && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setImage(imageValidation.suggestedFix!);
+                              checkAsset(imageValidation.suggestedFix!);
+                            }}
+                            className="underline hover:text-white text-cyan-300 font-bold"
+                          >
+                            Fix: {imageValidation.suggestedFix}
+                          </button>
+                        )}
+                      </div>
+                    )
+                  )}
                 </div>
               </div>
 

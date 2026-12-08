@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/src/lib/supabase/client";
+import { uploadOptimizedToStorage } from "@/src/lib/imageUpload";
 import {
   LogOut,
   Upload,
@@ -103,7 +104,6 @@ export default function AdminDashboard() {
   const [machine, setMachine] = useState<FeaturedMachine>(DEFAULT_FEATURED_MACHINE);
   const [savingMachine, setSavingMachine] = useState(false);
   const [cadFile, setCadFile] = useState<File | null>(null);
-  const [cadModelFile, setCadModelFile] = useState<File | null>(null);
   const [trackFile, setTrackFile] = useState<File | null>(null);
 
   // 3. Media Items & Gallery State
@@ -402,23 +402,9 @@ export default function AdminDashboard() {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   };
 
-  // Helper: Sanitize & upload file to Supabase storage
+  // Helper: Optimize images to WebP, sanitize & upload file with 1-year Cache-Control
   const uploadToStorage = async (file: File, bucket: string, folder: string = ""): Promise<string> => {
-    if (file.size > 30 * 1024 * 1024) {
-      throw new Error("File exceeds maximum allowed size (30 MB)");
-    }
-    const cleanExt = (file.name.split('.').pop() || "bin").toLowerCase();
-    const cleanName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${cleanExt}`;
-    const storagePath = folder ? `${folder}/${cleanName}` : cleanName;
-
-    const { error } = await supabase.storage.from(bucket).upload(storagePath, file, {
-      upsert: true,
-      contentType: file.type || "application/octet-stream"
-    });
-    if (error) throw error;
-
-    const { data: pub } = supabase.storage.from(bucket).getPublicUrl(storagePath);
-    return pub.publicUrl;
+    return await uploadOptimizedToStorage(supabase, file, bucket, folder);
   };
 
   // 1. Save Hero & Site Settings
@@ -524,16 +510,13 @@ export default function AdminDashboard() {
     try {
       let cadUrl = machine.cad_image_url;
       let trackUrl = machine.track_image_url;
-      let cadModelUrl = machine.cad_model_url || DEFAULT_FEATURED_MACHINE.cad_model_url || "/car-raw.glb";
+      const cadModelUrl = machine.cad_model_url || DEFAULT_FEATURED_MACHINE.cad_model_url || "/car-raw.glb";
 
       if (cadFile) {
         cadUrl = await uploadToStorage(cadFile, "member-images", "cars");
       }
       if (trackFile) {
         trackUrl = await uploadToStorage(trackFile, "member-images", "cars");
-      }
-      if (cadModelFile) {
-        cadModelUrl = await uploadToStorage(cadModelFile, "member-images", "cars");
       }
 
       const payload = {
@@ -560,7 +543,6 @@ export default function AdminDashboard() {
       setMachine(payload);
       setCadFile(null);
       setTrackFile(null);
-      setCadModelFile(null);
       broadcastSync();
       setSyncStatus("synced");
       setLastSyncedAt(new Date());
@@ -2398,7 +2380,7 @@ export default function AdminDashboard() {
                 <div className="p-3 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono flex items-start gap-2.5">
                   <span className="text-amber-400 font-bold shrink-0">ℹ RECOMMENDED DIMENSIONS:</span>
                   <span>
-                    <strong>800 × 1000 px</strong> (4:5 or 3:4 portrait ratio), max 2MB (WebP or JPG recommended). High-res team photos with the formula car yield the best visual framing.
+                    <strong>800 × 1000 px</strong> (4:5 or 3:4 portrait ratio), within <strong>1 MB</strong> (larger images are auto-compressed to WebP before upload). High-res team photos with the formula car yield the best visual framing.
                   </span>
                 </div>
 
@@ -2452,7 +2434,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="flex-1 space-y-3 w-full">
                       <div>
-                        <span className="text-[11px] text-white/60 block mb-1 font-mono">Option A: Upload New Image</span>
+                        <span className="text-[11px] text-white/60 block mb-1 font-mono">Option A: Upload New Image (within 1 MB • auto-compressed to WebP)</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -2870,6 +2852,11 @@ export default function AdminDashboard() {
                         onChange={(e) => setMediaFile(e.target.files?.[0] || null)}
                         className="w-full text-xs text-white/60 file:mr-2 file:py-1.5 file:px-3 file:border-0 file:bg-white/10 file:text-white file:text-xs file:font-mono file:cursor-pointer"
                       />
+                      <p className="text-[10px] text-white/40 font-mono mt-1">
+                        {mediaType === "image"
+                          ? "Upload image within 1 MB (larger images are auto-compressed to WebP before upload)."
+                          : "Short video clip (within 10 MB)."}
+                      </p>
                       {mediaFile && (
                         <span className="text-[11px] text-emerald-400 block mt-1">Ready: {mediaFile.name}</span>
                       )}
@@ -3112,7 +3099,7 @@ export default function AdminDashboard() {
                       <span>Profile Headshot Photo</span>
                     </label>
                     <span className="text-[10px] text-white/40 font-mono">
-                      JPG, PNG or WEBP (Max 15MB)
+                      Within 1 MB (auto-compressed to WebP if &gt; 1 MB)
                     </span>
                   </div>
 
@@ -3484,6 +3471,9 @@ export default function AdminDashboard() {
                         onChange={(e) => setMemberFile(e.target.files?.[0] || null)}
                         className="w-full text-xs text-white/60 file:mr-2 file:py-1.5 file:px-3 file:border-0 file:bg-white/10 file:text-white file:text-xs file:font-mono file:cursor-pointer"
                       />
+                      <p className="text-[10px] text-white/40 font-mono mt-1">
+                        Upload image within 1 MB (images over 1 MB are auto-compressed to WebP before upload).
+                      </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">

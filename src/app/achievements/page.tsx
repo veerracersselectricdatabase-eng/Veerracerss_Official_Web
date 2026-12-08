@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { AchievementsView } from './AchievementsView';
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: 'Competitive Achievements & Hall of Fame | Formula Bharat & Imperial',
   description: 'Explore the awards, national podiums, and racing milestones achieved by VeerRacerss Electric, including P3 at Formula Imperial (Buddh International Circuit) and Best Business Plan at Formula Bharat.',

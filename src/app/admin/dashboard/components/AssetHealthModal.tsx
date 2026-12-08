@@ -229,7 +229,7 @@ export function AssetHealthModal({
             </h5>
             <ul className="text-xs text-white/60 space-y-1.5 font-mono list-disc pl-4 leading-relaxed">
               <li>
-                <strong className="text-white/80">Real-Time Input Validation:</strong> Whenever a blueprint, image, or CAD path is edited in the admin console, the system validates the file against local storage before allowing it to be saved.
+                <strong className="text-white/80">Real-Time Input Validation:</strong> Whenever a blueprint or image path is edited in the admin console, the system validates the file against local storage before allowing it to be saved.
               </li>
               <li>
                 <strong className="text-white/80">Smart Extension Healing:</strong> If an admin enters a path with <code className="text-cyan-300">.png</code> while only <code className="text-cyan-300">.jpg</code> exists (or vice versa), the system auto-resolves the matching file.
